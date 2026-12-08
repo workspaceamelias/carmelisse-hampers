@@ -12,7 +12,8 @@
    PICTURE: the box itself, large, in real 3D with depth and shadows
    COLOUR and TYPE: linen ground, kraft brown, marun ribbon red; Fraunces title, Nunito UI
    LAYOUT: small title row, big stage, control bar under it */
-:root{color-scheme:light;--bg:#F3EEE6;--ink:#2E2219;--muted:#7A6656;--btn:#FFFFFF;--line:#D8CCBC;--red:#8E1F2A;--gold:#B48A3E}
+:root{color-scheme:light;--bg:#F2E3CF;--ink:#2E2219;--muted:#7A6656;--red:#8E1F2A;--gold:#B48A3E}
+html,body{height:100%}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Nunito',system-ui,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -20,44 +21,55 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Nunito',syste
 </head>
 <body>
 <style>
-.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;padding:18px max(4vw,16px) 0}
-h1{margin:0;font:600 clamp(24px,3.4vw,34px)/1.1 'Fraunces',Georgia,serif;text-wrap:balance}
-.hint{color:var(--muted);font-size:14px}
-.stage{position:relative;height:min(72vh,680px);min-height:380px;margin:8px max(2vw,8px) 0;border-radius:20px;overflow:hidden;touch-action:none;cursor:grab;background:#EFE8DC}
+.stage{position:relative;height:100vh;height:100svh;min-height:480px;overflow:hidden;touch-action:none;cursor:grab;background:#F2E3CF}
 .stage:active{cursor:grabbing}
 .stage canvas{display:block;width:100%;height:100%}
 .msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
+.title{position:absolute;left:max(2.4vw,14px);top:max(2.4vw,14px);z-index:3;pointer-events:none;text-shadow:0 1px 12px rgba(255,246,230,.9)}
+.title h1{margin:0;font:600 clamp(22px,3vw,32px)/1.05 'Fraunces',Georgia,serif;color:#3A2618}
+.title p{margin:5px 0 0;font-size:14px;font-weight:700;color:#6B4F3A}
+.glass{background:rgba(255,248,238,.7);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 10px 30px rgba(70,35,10,.18),inset 0 0 0 1px rgba(255,255,255,.65)}
+.dock{position:absolute;left:50%;bottom:max(2vw,12px);transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
+.dock::-webkit-scrollbar{display:none}
+.dock button{flex:none;height:44px;min-width:44px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#3A2618;font:700 14px/1 'Nunito',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .2s}
+.dock button:hover{background:rgba(255,255,255,.75)}
+.dock button[aria-pressed=true]{background:#fff;box-shadow:0 1px 5px rgba(70,35,10,.16)}
+.dock button.main{background:#8E1F2A;color:#FFF6EC;padding:0 18px}
+.dock button.main:hover{background:#761822}
+.dock button.icon{padding:0;width:44px}
+.dock button:focus-visible{outline:3px solid #D4A24C;outline-offset:1px}
+.dock svg{width:20px;height:20px;flex:none}
+.seg{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(70,35,10,.07);flex:none}
+.seg button{height:40px;padding:0 12px}
+.sep{width:1px;height:24px;background:rgba(70,35,10,.14);flex:none;margin:0 2px}
+.sw{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),0 0 0 1px rgba(0,0,0,.12)}
+.hint{position:absolute;left:50%;bottom:calc(max(2vw,12px) + 64px);transform:translateX(-50%);z-index:3;font-size:13px;font-weight:700;color:#5A4030;padding:7px 14px;border-radius:999px;transition:opacity .6s;pointer-events:none;white-space:nowrap}
+.hint.off{opacity:0}
+@media (max-width:640px){.dock .lbl{display:none}.seg button{padding:0 9px}.dock{gap:2px}.dock button.main{padding:0 14px}.title p{font-size:12px}.hint{font-size:12px}}
 </style>
-<header class="top">
-  <h1>Hampers Natal Carmelisse <span style="color:var(--gold)">✦</span></h1>
-  <div class="hint">Geser untuk memutar · scroll atau cubit untuk zoom · <span id="dim">box 20 × 20 × 5 cm</span></div>
-</header>
-<div class="stage" id="stage" role="img" aria-label="Model 3D box hampers, geser untuk memutar">
-  <div class="msg" id="msg" style="color:#E9DCC4">Memuat model 3D…</div>
-</div>
-
-<style>
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px max(4vw,16px) 28px}
-.bar button{font:700 16px/1 'Nunito',sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer}
-.bar button[aria-pressed=true]:not(#spin){border-color:var(--ink)}
-.bar button.main{background:var(--red);border-color:var(--red);color:#FFF6EC}
-.bar button:focus-visible,.bar input:focus-visible{outline:3px solid #D4A24C;outline-offset:2px}
-.bar label{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;flex:1 1 220px;max-width:360px}
-.bar input[type=range]{flex:1;accent-color:var(--red);height:44px}
-.note{color:var(--muted);font-size:13px;padding:0 max(4vw,16px) 24px;margin-top:-14px}
-</style>
-<div class="bar">
-  <button id="s25" type="button" aria-pressed="true">Isi 25 · 20×20</button>
-  <button id="s15" type="button" aria-pressed="false">Isi 15 · 21×13</button>
-  <button class="main" id="toggle" type="button">Buka box</button>
-  <label for="ang">Tutup <input id="ang" type="range" min="0" max="110" value="0"> Buka</label>
-  <button id="ribM" type="button" aria-pressed="true">Pita marun</button>
-  <button id="ribG" type="button" aria-pressed="false">Pita hijau</button>
-  <button id="music" type="button" aria-pressed="false">♪ Musik Natal</button>
-  <button id="spin" type="button" aria-pressed="false">Putar otomatis</button>
-  <button id="reset" type="button">Reset sudut</button>
-</div>
-<p class="note"><span id="isi">Isi: 25 brownies 4 × 4 cm (choco chips, almond, keju), tinggi ±3 cm.</span> Mailer box dengan tab depan 6 cm di tengah dan sayap samping yang masuk ke dalam box; mika menempel di bawah tutup. Musik: <i>Jingle Bells</i> (lagu tradisional, domain publik) versi lo-fi jazz.</p>
+<main class="stage" id="stage" aria-label="Model 3D box hampers di toko kue, geser untuk memutar">
+  <div class="msg" id="msg">Memuat model 3D…</div>
+  <div class="title">
+    <h1>Hampers Natal Carmelisse</h1>
+    <p id="isi">Box 20 × 20 × 5 cm · isi 25 brownies</p>
+  </div>
+  <div class="hint glass" id="hint">Geser untuk memutar · cubit atau scroll untuk zoom</div>
+  <nav class="dock glass" aria-label="Kontrol">
+    <div class="seg" role="group" aria-label="Ukuran box">
+      <button id="s15" type="button" aria-pressed="false">Isi 15</button>
+      <button id="s25" type="button" aria-pressed="true">Isi 25</button>
+    </div>
+    <span class="sep"></span>
+    <button class="main" id="toggle" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18v10H3z"/><path d="M3 10l3-6h12l3 6"/></svg><span class="lbl">Buka</span></button>
+    <span class="sep"></span>
+    <button class="icon" id="ribM" type="button" aria-pressed="true" aria-label="Pita marun" title="Pita marun"><span class="sw" style="background:#7B1E24"></span></button>
+    <button class="icon" id="ribG" type="button" aria-pressed="false" aria-label="Pita hijau" title="Pita hijau"><span class="sw" style="background:#1F4D3A"></span></button>
+    <span class="sep"></span>
+    <button class="icon" id="music" type="button" aria-pressed="false" aria-label="Nyalakan musik" title="Musik"></button>
+    <button class="icon" id="spin" type="button" aria-pressed="false" aria-label="Putar otomatis" title="Putar otomatis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button>
+    <button class="icon" id="reset" type="button" aria-label="Reset sudut" title="Reset sudut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  </nav>
+</main>
 
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -67,30 +79,30 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const stage=document.getElementById('stage'),msg=document.getElementById('msg');
-const ang=document.getElementById('ang'),tog=document.getElementById('toggle'),spinB=document.getElementById('spin');
+const tog=document.getElementById('toggle'),spinB=document.getElementById('spin');
 
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}
 catch(e){msg.textContent='Browser ini belum bisa menampilkan 3D (WebGL mati). Coba buka di Chrome atau Safari versi terbaru.';throw e;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 stage.appendChild(renderer.domElement);
 
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(30,1,0.5,600);
 camera.position.set(-28,27,64);
 const controls=new OrbitControls(camera,renderer.domElement);
-controls.target.set(0,9,0);controls.enableDamping=true;controls.minDistance=22;controls.maxDistance=80;
+controls.target.set(0,9,0);controls.enableDamping=true;controls.minDistance=22;controls.maxDistance=105;
 controls.maxPolarAngle=Math.PI*0.49;controls.enablePan=false;controls.autoRotateSpeed=1.6;
 
-scene.background=new THREE.Color(0xefe8dc);scene.fog=new THREE.Fog(0xefe8dc,170,320);
-scene.add(new THREE.HemisphereLight(0xfffaf2,0xc9b8a2,1.25));
+scene.background=new THREE.Color(0xf2e3cf);scene.fog=new THREE.Fog(0xf2e3cf,170,320);
+scene.add(new THREE.HemisphereLight(0xfff0dc,0xc9a882,1.1));
 /* daylight through the frosted window */
-const day=new THREE.DirectionalLight(0xf3f6ff,1.3);day.position.set(-40,70,-60);day.target.position.set(0,0,0);day.castShadow=true;day.shadow.mapSize.set(2048,2048);
+const day=new THREE.DirectionalLight(0xffe2bf,1.05);day.position.set(-40,70,-60);day.target.position.set(0,0,0);day.castShadow=true;day.shadow.mapSize.set(2048,2048);
 Object.assign(day.shadow.camera,{left:-70,right:70,top:70,bottom:-70,near:10,far:220});day.shadow.bias=-0.0004;day.shadow.radius=8;scene.add(day,day.target);
 /* bright key light on the product */
-const spot=new THREE.SpotLight(0xfff2de,3.4,0,.34,.75,0);spot.position.set(-18,70,46);spot.target.position.set(0,3,0);
+const spot=new THREE.SpotLight(0xffecd2,3.1,0,.34,.75,0);spot.position.set(-18,70,46);spot.target.position.set(0,3,0);
 spot.castShadow=true;spot.shadow.mapSize.set(2048,2048);spot.shadow.bias=-0.0005;spot.shadow.radius=6;spot.shadow.camera.near=30;spot.shadow.camera.far=160;scene.add(spot,spot.target);
 const rim=new THREE.DirectionalLight(0xffffff,.45);rim.position.set(50,30,40);scene.add(rim);
 
@@ -152,8 +164,8 @@ const mSide=mat({color:0x4a2a19,roughness:.8});
 
 /* ---------- box sizes ---------- */
 const SIZES={
-  25:{L:20,D:20,H:5,winW:11.5,winD:11.5,R:.6,bro:[18.8,18.8],ribX:7.33,bowZ:3.4,bowS:1,logo:[-7.8,-7.8,3.2],cam:[-28,27,64],tgt:[0,12,0]},
-  15:{L:21,D:13,H:5,winW:15,winD:6.5,R:.8,bro:[19.6,11.8],ribX:9,bowZ:6.5,bowS:.62,logo:[-8.9,-4.85,2.5],cam:[-24,23,54],tgt:[0,10,0]}};
+  25:{L:20,D:20,H:5,winW:11.5,winD:11.5,R:.6,bro:[18.8,18.8],ribX:7.33,bowZ:3.4,bowS:1,logo:[-7.8,-7.8,3.2],cam:[-30,36,92],tgt:[8,8,-8]},
+  15:{L:21,D:13,H:5,winW:15,winD:6.5,R:.8,bro:[19.6,11.8],ribX:9,bowZ:6.5,bowS:.62,logo:[-8.9,-4.85,2.5],cam:[-26,31,80],tgt:[8,7,-8]}};
 const T=.3,LT=.25;
 let model=null,pivot=null,cur=null;
 
@@ -230,10 +242,10 @@ const room=new THREE.Group();scene.add(room);
 const white=mat({color:0xf4f1ec,roughness:.55}),wallMat=mat({map:plaster,roughness:.95});
 const darkWood=mat({color:0x3b2a1e,roughness:.6}),lightWood=mat({map:woodLight,roughness:.7});
 /* counter: white top at y=0, light wood plank front */
-const counter=new THREE.Mesh(new THREE.BoxGeometry(120,4,74),[white,white,white,white,white,white]);counter.position.set(0,-2,-6);counter.receiveShadow=true;counter.castShadow=true;room.add(counter);
-const front=new THREE.Mesh(new THREE.BoxGeometry(116,-FL-4,1),lightWood);front.position.set(0,(FL-4)/2,30);room.add(front);
+const counter=new THREE.Mesh(new THREE.BoxGeometry(110,4,74),[white,white,white,white,white,white]);counter.position.set(-5,-2,-6);counter.receiveShadow=true;counter.castShadow=true;room.add(counter);
+const front=new THREE.Mesh(new THREE.BoxGeometry(106,-FL-4,1),lightWood);front.position.set(-5,(FL-4)/2,30);room.add(front);
 const sideL=new THREE.Mesh(new THREE.BoxGeometry(1,-FL-4,70),lightWood);sideL.position.set(-58,(FL-4)/2,-6);room.add(sideL);
-const sideR=sideL.clone();sideR.position.x=58;room.add(sideR);
+const sideR=sideL.clone();sideR.position.x=48;room.add(sideR);
 /* floor and walls */
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(RX_*2,RZF-RZB),mat({color:0xcfc6b8,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.set(0,FL,(RZF+RZB)/2);floor.receiveShadow=true;room.add(floor);
 function wallP(w,h,x,y,z,ry,m){const k=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m||wallMat);k.position.set(x,y,z);k.rotation.y=ry;k.receiveShadow=true;room.add(k);return k;}
@@ -256,8 +268,8 @@ const sillFrame=new THREE.Mesh(new THREE.BoxGeometry(WX1-WX0+4,2.4,4),darkWood);
 const panel2=new THREE.Mesh(new THREE.BoxGeometry(40,46,1.2),lightWood);panel2.position.set(32,24,RZB+.7);panel2.receiveShadow=true;room.add(panel2);
 /* tiered white display at the back of the counter */
 const steps=[[0,-36,3.2,10],[0,-28,1.6,8]];
-const stepA=new THREE.Mesh(new THREE.BoxGeometry(110,5,9),white);stepA.position.set(0,2.5,-38);stepA.castShadow=stepA.receiveShadow=true;room.add(stepA);
-const stepB=new THREE.Mesh(new THREE.BoxGeometry(110,10,8),white);stepB.position.set(0,5,-42.5);stepB.castShadow=stepB.receiveShadow=true;room.add(stepB);
+const stepA=new THREE.Mesh(new THREE.BoxGeometry(100,5,9),white);stepA.position.set(-5,2.5,-38);stepA.castShadow=stepA.receiveShadow=true;room.add(stepA);
+const stepB=new THREE.Mesh(new THREE.BoxGeometry(100,10,8),white);stepB.position.set(-5,5,-42.5);stepB.castShadow=stepB.receiveShadow=true;room.add(stepB);
 /* buns and donuts with small white tent cards */
 const bunCols=[0xd9a15c,0xc98a4b,0xb7c07a,0xe7b98b,0xa9784a,0xd8a3a0,0xcfa36a];
 const cardTex=canvasTex(256,160,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);g.fillStyle='#5a4636';g.font='italic 30px Georgia, serif';g.textAlign='center';g.fillText('Carmelisse',w/2,72);g.font='22px Georgia, serif';g.fillText('fresh baked',w/2,112);});
@@ -265,8 +277,8 @@ const cardM=mat({map:cardTex,roughness:.8});
 function bun(x,y,z,col,r=3.2){const b=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),mat({color:col,roughness:.75}));b.scale.set(1,.62,.9);b.position.set(x,y+r*.55,z);b.castShadow=true;room.add(b);
   const top=new THREE.Mesh(new THREE.SphereGeometry(r*.55,16,10),mat({color:Math.random()<.5?0x5a2f1c:0xf3e6d0,roughness:.6}));top.scale.set(1,.4,1);top.position.set(x,y+r*1.12,z);room.add(top);}
 function card(x,y,z,ry=0){const c=new THREE.Mesh(new THREE.BoxGeometry(4,2.6,.15),[white,white,white,white,cardM,white]);c.position.set(x,y+1.3,z);c.rotation.set(-.12,ry,0);c.castShadow=true;room.add(c);}
-for(let i=0;i<9;i++){const x=-48+i*12;if(Math.abs(x)<6)continue;bun(x,5,-38.5,bunCols[i%bunCols.length]);card(x+4.5,5,-35,-.2);}
-for(let i=0;i<8;i++){const x=-44+i*12.5;if(Math.abs(x)<8)continue;bun(x,10,-43,bunCols[(i+3)%bunCols.length],2.8);}
+for(let i=0;i<9;i++){const x=-48+i*12;if(Math.abs(x)<6||x>40)continue;bun(x,5,-38.5,bunCols[i%bunCols.length]);card(x+4.5,5,-35,-.2);}
+for(let i=0;i<8;i++){const x=-44+i*12.5;if(Math.abs(x)<8||x>40)continue;bun(x,10,-43,bunCols[(i+3)%bunCols.length],2.8);}
 /* wooden tray with sugared donuts on the counter, front-left */
 const tray=new THREE.Mesh(new THREE.BoxGeometry(22,2,13),darkWood);tray.position.set(-38,1,8);tray.castShadow=tray.receiveShadow=true;room.add(tray);
 const paper=new THREE.Mesh(new THREE.PlaneGeometry(20,12),mat({color:0xefe2c8,roughness:.9,side:THREE.DoubleSide}));paper.rotation.x=-Math.PI/2;paper.position.set(-38,2.05,8);room.add(paper);
@@ -280,84 +292,85 @@ for(let i=0;i<9;i++){const a=(Math.random()-.5)*1.1,h=16+Math.random()*14,pts=[n
   if(i%2===0){const b=new THREE.Mesh(new THREE.SphereGeometry(.55,8,6),mat({color:0xa3202a,roughness:.4}));b.position.copy(p);room.add(b);}}
 /* soft daylight glow at the window */
 /* cake stand with dome and a red mug */
-const stand=new THREE.Group();stand.position.set(36,0,-14);room.add(stand);
+const stand=new THREE.Group();stand.position.set(27,0,-17);room.add(stand);
 const plate=new THREE.Mesh(new THREE.CylinderGeometry(7,7,.6,32),white);plate.position.y=5;plate.castShadow=true;stand.add(plate);
 const stem=new THREE.Mesh(new THREE.CylinderGeometry(1,2.4,5,20),white);stem.position.y=2.5;stem.castShadow=true;stand.add(stem);
 const ck2=new THREE.Mesh(new THREE.CylinderGeometry(5,5,4,28),mat({color:0x4a2616,roughness:.7}));ck2.position.y=7.3;ck2.castShadow=true;stand.add(ck2);
 const ct2=new THREE.Mesh(new THREE.CylinderGeometry(5.1,5.1,.8,28),mat({color:0xf3e6d0}));ct2.position.y=9.6;stand.add(ct2);
 const dome=new THREE.Mesh(new THREE.SphereGeometry(6.6,32,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.14,roughness:.05,clearcoat:1,depthWrite:false}));dome.position.y=5.3;dome.scale.y=1.15;stand.add(dome);
-const mug=new THREE.Group();mug.position.set(30,0,14);room.add(mug);
+const mug=new THREE.Group();mug.position.set(24,0,16);room.add(mug);
 const mb=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.4,6,24),mat({color:0xb3202a,roughness:.4}));mb.position.y=3;mb.castShadow=true;mug.add(mb);
 const mh=new THREE.Mesh(new THREE.TorusGeometry(1.6,.4,10,20,Math.PI),mat({color:0xb3202a,roughness:.4}));mh.position.set(2.6,3,0);mh.rotation.z=-Math.PI/2;mug.add(mh);
 const cocoa=new THREE.Mesh(new THREE.CircleGeometry(2.3,24),mat({color:0x5a2f1c}));cocoa.rotation.x=-Math.PI/2;cocoa.position.y=5.6;mug.add(cocoa);
 const bulbs=[];
+/* ---------- Christmas decor: full tree, garland, wreath, candles ---------- */
+const glowTex=canvasTex(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,62);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,255,255,.9)');r.addColorStop(.42,'rgba(255,255,255,.22)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);});
+function bulb(x,y,z,size,col,parent=room){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));
+  sp.position.set(x,y,z);sp.scale.setScalar(size);parent.add(sp);bulbs.push({sp,base:size,ph:Math.random()*6.28});return sp;}
+const warmCols=[0xffc066,0xffd89a,0xffb04a,0xffe7b8];
+const shiny=c=>new THREE.MeshStandardMaterial({color:c,metalness:.55,roughness:.22});
+const ornCols=[0xb3202a,0xd4a24c,0xe9d7b0,0xb3202a,0xc9a24a,0xf5f0e6,0x8e1f2a];
+/* tree */
+const TX=70,TZ=-28,TH=150,TR=18;
+const tree=new THREE.Group();tree.position.set(TX,FL,TZ);room.add(tree);
+const Rh=h=>Math.max(1.2,TR*(1-(h-10)/TH)+1.5);
+const greens=[0x1f4a30,0x245536,0x1b432b,0x2a5c3b];
+for(let i=0;i<8;i++){const y0=10+i*17,r=Rh(y0)+2.5;const c=new THREE.Mesh(new THREE.ConeGeometry(r,26,30,4),mat({color:greens[i%4],roughness:.85}));
+  const pa=c.geometry.attributes.position;for(let k=0;k<pa.count;k++){const n=.6+Math.random()*.8;pa.setX(k,pa.getX(k)*(pa.getY(k)<12?n*.3+.7:1));pa.setZ(k,pa.getZ(k)*(pa.getY(k)<12?n*.3+.7:1));}
+  c.geometry.computeVertexNormals();c.position.y=y0+13;c.castShadow=true;c.receiveShadow=true;tree.add(c);}
+const trunk=new THREE.Mesh(new THREE.CylinderGeometry(2.6,3.2,12,14),mat({color:0x4a2c18}));trunk.position.y=6;tree.add(trunk);
+const skirt=new THREE.Mesh(new THREE.CylinderGeometry(26,26,.6,40),mat({color:0xefe3cf,roughness:.95}));skirt.position.y=.3;skirt.receiveShadow=true;tree.add(skirt);
+for(let i=0;i<78;i++){const h=16+Math.random()*124,a=Math.random()*Math.PI*2,r=Rh(h)*.9,s=1.3+Math.random()*1.1;
+  const o=new THREE.Mesh(new THREE.SphereGeometry(s,18,12),shiny(ornCols[i%ornCols.length]));o.position.set(Math.cos(a)*r,h,Math.sin(a)*r);o.castShadow=true;tree.add(o);}
+const sp=[];for(let t=0;t<=1;t+=.004){const h=18+t*124,a=t*Math.PI*2*5;sp.push(new THREE.Vector3(Math.cos(a)*(Rh(h)+.4),h,Math.sin(a)*(Rh(h)+.4)));}
+const tinsel=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp),600,.42,6,false),new THREE.MeshStandardMaterial({color:0xe2b866,metalness:.85,roughness:.3}));tree.add(tinsel);
+for(let i=0;i<110;i++){const h=14+Math.random()*130,a=Math.random()*Math.PI*2,r=Rh(h)+.3;bulb(TX+Math.cos(a)*r,FL+h,TZ+Math.sin(a)*r,2.3,warmCols[i%4]);}
+const st=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?2.4:5.6,a=Math.PI/2+i*Math.PI/5;i?st.lineTo(Math.cos(a)*r,Math.sin(a)*r):st.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
+const starM=new THREE.MeshStandardMaterial({color:0xf2c55c,emissive:0xd99a2b,emissiveIntensity:.9,metalness:.6,roughness:.3});
+const star=new THREE.Mesh(new THREE.ExtrudeGeometry(st,{depth:1.2,bevelEnabled:true,bevelSize:.3,bevelThickness:.3,bevelSegments:2}),starM);star.position.set(0,TH+16,-.6);tree.add(star);
+bulb(TX,FL+TH+16,TZ,16,0xffd27a);
+/* gifts under the tree */
+[[-14,10,9,8,0xb3202a,0xe2b866],[12,12,11,7,0x1f4d3a,0xb3202a],[2,-16,8,10,0xf1e6d4,0x8e1f2a],[-8,-12,7,6,0xd4a24c,0xffffff],[16,-6,6,6,0x8e1f2a,0xe2b866]].forEach(([x,z,w,h,c,rc])=>{
+  const g=new THREE.Group();g.position.set(TX+x,FL,TZ+z);g.rotation.y=Math.random();room.add(g);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),mat({color:c,roughness:.6}));b.position.y=h/2;b.castShadow=true;g.add(b);
+  const r1=new THREE.Mesh(new THREE.BoxGeometry(w+.1,h+.1,1),mat({color:rc,roughness:.4}));r1.position.y=h/2;g.add(r1);
+  const r2=new THREE.Mesh(new THREE.BoxGeometry(1,h+.1,w+.1),mat({color:rc,roughness:.4}));r2.position.y=h/2;g.add(r2);});
+/* greenery garland with lights over the window */
+const gl=[];for(let t=0;t<=1;t+=.02){const x=WX0-5+(WX1-WX0+10)*t;const sag=Math.sin(Math.PI*t)*4;const drop=t<.08?(.08-t)*120:t>.92?(t-.92)*120:0;gl.push(new THREE.Vector3(x,WY1+4-sag-drop,RZB+3.5));}
+const gcurve=new THREE.CatmullRomCurve3(gl);
+for(let i=0;i<=120;i++){const p=gcurve.getPoint(i/120);const s=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5+Math.random()*.8,1),mat({color:greens[i%4],roughness:.9}));
+  s.position.set(p.x+(Math.random()-.5)*1.5,p.y+(Math.random()-.5)*1.5,p.z+(Math.random()-.5)*1.5);s.rotation.set(Math.random()*3,Math.random()*3,0);room.add(s);
+  if(i%4===0)bulb(p.x,p.y-.5,p.z+1.6,2.4,warmCols[i%4]);
+  if(i%9===4){const b=new THREE.Mesh(new THREE.SphereGeometry(.7,8,6),mat({color:0xb3202a,roughness:.3}));b.position.set(p.x,p.y-1,p.z+1.5);room.add(b);}}
+/* wreath on the wood panel */
+const wreath=new THREE.Group();wreath.position.set(30,36,RZB+2.4);room.add(wreath);
+for(let i=0;i<70;i++){const a=i/70*Math.PI*2,r=7+Math.random()*1.6-.8;const s=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5+Math.random()*.6,1),mat({color:greens[i%4],roughness:.9}));
+  s.position.set(Math.cos(a)*r,Math.sin(a)*r,Math.random());wreath.add(s);}
+for(let i=0;i<12;i++){const a=Math.random()*Math.PI*2,r=7;const b=new THREE.Mesh(new THREE.SphereGeometry(.75,10,8),shiny(i%3?0xb3202a:0xd4a24c));b.position.set(Math.cos(a)*r,Math.sin(a)*r,1.6);wreath.add(b);}
+const wbow=new THREE.Group();wbow.position.set(0,-7.5,2.2);wreath.add(wbow);
+[-1,1].forEach(sd=>{const l=new THREE.Mesh(new THREE.TorusGeometry(1.6,.55,8,20),mat({color:0x8e1f2a,roughness:.45}));l.scale.set(1.2,.8,.5);l.position.x=sd*1.8;wbow.add(l);
+  const t=new THREE.Mesh(new THREE.BoxGeometry(1.1,5,.3),mat({color:0x8e1f2a,roughness:.45}));t.position.set(sd*1.1,-2.8,0);t.rotation.z=sd*.25;wbow.add(t);});
+/* candles on the counter */
+[[-50,-12,7],[-45,-15,10],[-55,-17,5.5]].forEach(([x,z,h])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,h,20),mat({color:0xf6eedf,roughness:.7}));c.position.set(x,h/2,z);c.castShadow=true;room.add(c);
+  const f=new THREE.Mesh(new THREE.SphereGeometry(.35,10,8),new THREE.MeshBasicMaterial({color:0xffe2a0}));f.scale.y=2;f.position.set(x,h+.8,z);room.add(f);bulb(x,h+.9,z,4.2,0xffb050);});
+const candleLight=new THREE.PointLight(0xffa548,.7,70,0);candleLight.position.set(-50,12,-14);room.add(candleLight);
+const treeLight=new THREE.PointLight(0xffb05a,.9,140,0);treeLight.position.set(TX-20,FL+110,TZ+20);room.add(treeLight);
 
-/* ---------- music: lo-fi jazz Jingle Bells (traditional, public domain) ---------- */
-const mid=n=>440*Math.pow(2,(n-69)/12);
-const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-const nm=s=>{const m=s.match(/^([A-G])(#|b)?(\d)$/);return 12*(+m[3]+1)+NN[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);};
-/* melody in beats, 16 bars of 4 */
-const MEL=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
-  ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],
-  ['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
-  ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
-/* jazzy chords per bar: [root, voicing] */
-const CH=[['C3',['E4','G4','B4','D5']],['A2',['C4','E4','G4','B4']],['D3',['F4','A4','C5','E5']],['G2',['F4','A4','B4','E5']],
-  ['F2',['E4','G4','A4','C5']],['E3',['D4','G4','B4','D5']],['D3',['F#4','A4','C5','E5']],['G2',['F4','A4','B4','E5']],
-  ['C3',['E4','G4','B4','D5']],['A2',['C4','E4','G4','B4']],['D3',['F4','A4','C5','E5']],['G2',['F4','A4','B4','E5']],
-  ['F2',['E4','G4','A4','C5']],['E3',['D4','G4','B4','D5']],['D3',['F4','A4','C5','E5']],['C3',['E4','G4','A4','D5']]];
-const BPM=82,SPB=60/BPM,SW=.62;/* swing: off-beat eighth lands at 62% of the beat */
-let actx=null,master=null,verb=null,lp=null,musicOn=false,timer=0,crack=null;
-let barT=0,bar=0,melI=0,melBeat=0;
-function swing(b){const w=Math.floor(b),f=b-w;return (w+(Math.abs(f-.5)<1e-6?SW:f))*SPB;}
-function envGain(t,a,peak,dec){const g=actx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec);return g;}
-function rhodes(f,t,v,dur){/* soft electric piano: sine carrier + decaying FM bell + tremolo */
-  const c=actx.createOscillator(),m=actx.createOscillator(),mg=actx.createGain(),g=envGain(t,.012,v,dur);
-  c.type='sine';c.frequency.value=f;m.type='sine';m.frequency.value=f*1;mg.gain.setValueAtTime(f*1.6,t);mg.gain.exponentialRampToValueAtTime(f*.08,t+.4);
-  m.connect(mg);mg.connect(c.frequency);c.connect(g);g.connect(lp);g.connect(verb);
-  c.start(t);m.start(t);c.stop(t+dur+.1);m.stop(t+dur+.1);}
-function celesta(f,t,v){const o=actx.createOscillator(),o2=actx.createOscillator(),g=envGain(t,.005,v,1.1),g2=actx.createGain();
-  o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*4;g2.gain.value=.12;o2.connect(g2);g2.connect(g);o.connect(g);g.connect(lp);g.connect(verb);
-  o.start(t);o2.start(t);o.stop(t+1.3);o2.stop(t+1.3);}
-function bassN(f,t,dur){const o=actx.createOscillator(),g=envGain(t,.02,.32,dur),f2=actx.createBiquadFilter();f2.type='lowpass';f2.frequency.value=420;
-  o.type='triangle';o.frequency.value=f;o.connect(f2);f2.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.1);}
-function noiseBuf(len){const b=actx.createBuffer(1,actx.sampleRate*len,actx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;}
-let nb=null;
-function kick(t){const o=actx.createOscillator(),g=envGain(t,.003,.55,.28);o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);o.connect(g);g.connect(master);o.start(t);o.stop(t+.35);}
-function snare(t,v=.16){const s=actx.createBufferSource(),bp=actx.createBiquadFilter(),g=envGain(t,.002,v,.18);s.buffer=nb;bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=.7;s.connect(bp);bp.connect(g);g.connect(master);g.connect(verb);s.start(t);s.stop(t+.25);}
-function hat(t,v){const s=actx.createBufferSource(),hp=actx.createBiquadFilter(),g=envGain(t,.001,v,.05);s.buffer=nb;hp.type='highpass';hp.frequency.value=8000;s.connect(hp);hp.connect(g);g.connect(master);s.start(t);s.stop(t+.08);}
-function sleigh(t){const s=actx.createBufferSource(),bp=actx.createBiquadFilter(),g=envGain(t,.002,.05,.09);s.buffer=nb;bp.type='bandpass';bp.frequency.value=9500;bp.Q.value=2;s.connect(bp);bp.connect(g);g.connect(master);s.start(t);s.stop(t+.12);}
-function vinyl(){/* looping crackle + hiss */
-  const len=4,b=actx.createBuffer(1,actx.sampleRate*len,actx.sampleRate),d=b.getChannelData(0);
-  for(let i=0;i<d.length;i++){d[i]=(Math.random()*2-1)*.012;if(Math.random()<.0004)d[i]+=(Math.random()*2-1)*.5;}
-  const s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=5000;g.gain.value=.5;s.connect(f);f.connect(g);g.connect(master);s.start();return s;}
-function playBar(t,b){const [root,voi]=CH[b];
-  /* comping: on beat 1 and on the swung "and" of 2 */
-  voi.forEach((n,i)=>rhodes(mid(nm(n)),t+i*.012,.055,SPB*1.6));
-  voi.forEach((n,i)=>rhodes(mid(nm(n)),t+swing(1.5)+i*.01,.04,SPB*1.8));
-  /* bass: root on 1, fifth on 3, approach note on the and of 4 */
-  const r=mid(nm(root));bassN(r,t,SPB*1.7);bassN(r*1.5,t+2*SPB,SPB*1.3);bassN(r*Math.pow(2,-1/12)*1.0,t+swing(3.5),SPB*.45);
-  /* drums: lazy boom-bap */
-  kick(t);kick(t+swing(2.5));snare(t+SPB);snare(t+3*SPB);snare(t+swing(3.5),.05);
-  for(let e=0;e<8;e++){const bb=e/2;hat(t+swing(bb),e%2?.03:.05);}
-  if(b%2===1)[0,1,2,3].forEach(k=>sleigh(t+swing(k+.5)));}
-function playMelody(t0,b){/* notes whose start falls in this bar */
-  while(melI<MEL.length&&melBeat<(b+1)*4-1e-6){const [n,d]=MEL[melI];celesta(mid(nm(n)),t0+swing(melBeat-b*4),.11);melBeat+=d;melI++;}}
-function schedule(){while(barT<actx.currentTime+.6){playBar(barT,bar);playMelody(barT,bar);barT+=4*SPB;bar++;if(bar>=CH.length){bar=0;melI=0;melBeat=0;}}}
-function makeVerb(){const c=actx.createConvolver(),len=2.4,b=actx.createBuffer(2,actx.sampleRate*len,actx.sampleRate);
-  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.6);}c.buffer=b;
-  const g=actx.createGain();g.gain.value=.22;c.connect(g);g.connect(master);return c;}
-const musicB=document.getElementById('music');
-musicB.addEventListener('click',async()=>{try{
-  if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();
-    const comp=actx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.connect(actx.destination);
-    master=actx.createGain();master.gain.value=.7;master.connect(comp);
-    lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.connect(master);
-    verb=makeVerb();nb=noiseBuf(.5);crack=vinyl();}
-  musicOn=!musicOn;
-  if(musicOn){await actx.resume();barT=actx.currentTime+.15;bar=0;melI=0;melBeat=0;timer=setInterval(schedule,100);}else{clearInterval(timer);await actx.suspend();}
-  musicB.setAttribute('aria-pressed',musicOn);musicB.textContent=musicOn?'♪ Matikan musik':'♪ Musik Natal';
-}catch(e){musicB.textContent='Musik tidak tersedia';}});
+/* ---------- music: "Sleigh Bells in the Air" (made with Suno by the shop), plays on arrival ---------- */
+const audio=new Audio('music.mp3');audio.loop=true;audio.volume=.55;audio.preload='auto';
+const musicB=document.getElementById('music'),hintEl=document.getElementById('hint');
+const IC_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const IC_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l6 6M22 9l-6 6"/></svg>';
+let wantMusic=true;
+function musicUI(){const on=!audio.paused;musicB.innerHTML=on?IC_ON:IC_OFF;musicB.setAttribute('aria-pressed',on);musicB.setAttribute('aria-label',on?'Matikan musik':'Nyalakan musik');
+  if(on&&hintEl.dataset.music){hintEl.textContent='Geser untuk memutar · cubit atau scroll untuk zoom';delete hintEl.dataset.music;}}
+audio.addEventListener('play',musicUI);audio.addEventListener('pause',musicUI);musicUI();
+const EV=['pointerdown','keydown','touchstart'];
+function unlock(e){if(e.target.closest&&e.target.closest('#music'))return;if(!wantMusic||!audio.paused){EV.forEach(t=>removeEventListener(t,unlock,true));return;}
+  audio.play().then(()=>EV.forEach(t=>removeEventListener(t,unlock,true))).catch(()=>{});}
+audio.play().catch(()=>{EV.forEach(t=>addEventListener(t,unlock,true));hintEl.dataset.music='1';hintEl.textContent='♪ Ketuk di mana saja untuk menyalakan musik';});
+musicB.addEventListener('click',()=>{if(audio.paused){wantMusic=true;audio.play().catch(()=>{});}else{wantMusic=false;audio.pause();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!audio.paused){audio.pause();audio.dataset.resume='1';}else if(!document.hidden&&audio.dataset.resume){delete audio.dataset.resume;audio.play().catch(()=>{});}});
 
 /* ---------- interaction ---------- */
 const rM=document.getElementById('ribM'),rG=document.getElementById('ribG');
@@ -365,19 +378,18 @@ rM.addEventListener('click',()=>{setRibbon(ribColors.marun);rM.setAttribute('ari
 rG.addEventListener('click',()=>{setRibbon(ribColors.hijau);rG.setAttribute('aria-pressed','true');rM.setAttribute('aria-pressed','false');});
 document.fonts.load('600 30px Fraunces').then(()=>setRibbon(ribCol)).catch(()=>{});
 let lidNow=0,lidTarget=0;
-function setTarget(v){lidTarget=v;ang.value=v;tog.textContent=v>5?'Tutup box':'Buka box';}
+function setTarget(v){lidTarget=v;tog.querySelector('.lbl').textContent=v>5?'Tutup':'Buka';tog.setAttribute('aria-label',v>5?'Tutup box':'Buka box');}
 tog.addEventListener('click',()=>setTarget(lidTarget>5?0:105));
-ang.addEventListener('input',()=>{setTarget(+ang.value);lidNow=lidTarget;});
-spinB.addEventListener('click',()=>{controls.autoRotate=!controls.autoRotate;spinB.setAttribute('aria-pressed',controls.autoRotate);spinB.textContent=controls.autoRotate?'Berhenti':'Putar otomatis';});
+spinB.addEventListener('click',()=>{controls.autoRotate=!controls.autoRotate;spinB.setAttribute('aria-pressed',controls.autoRotate);spinB.setAttribute('aria-label',controls.autoRotate?'Berhenti memutar':'Putar otomatis');});
 document.getElementById('reset').addEventListener('click',()=>{camera.position.set(...cur.cam);controls.target.set(...cur.tgt);controls.update();});
-const s25=document.getElementById('s25'),s15=document.getElementById('s15'),hint=document.getElementById('dim'),note=document.getElementById('isi');
-function pick(k){build(k);s25.setAttribute('aria-pressed',k===25);s15.setAttribute('aria-pressed',k===15);hint.textContent=k===25?'box 20 × 20 × 5 cm':'box 21 × 13 × 5 cm';
-  note.textContent=k===25?'Isi: 25 brownies 4 × 4 cm (choco chips, almond, keju), tinggi ±3 cm.':'Isi: 15 brownies 4 × 4 cm (choco chips, almond, keju), tinggi ±3 cm.';}
+const s25=document.getElementById('s25'),s15=document.getElementById('s15'),note=document.getElementById('isi');
+function pick(k){build(k);s25.setAttribute('aria-pressed',k===25);s15.setAttribute('aria-pressed',k===15);note.textContent=k===25?'Box 20 × 20 × 5 cm · isi 25 brownies':'Box 21 × 13 × 5 cm · isi 15 brownies';}
 s25.addEventListener('click',()=>pick(25));s15.addEventListener('click',()=>pick(15));
-renderer.domElement.addEventListener('pointerdown',()=>{if(controls.autoRotate)spinB.click();});
+renderer.domElement.addEventListener('pointerdown',()=>{if(controls.autoRotate)spinB.click();if(!hintEl.dataset.music)hintEl.classList.add('off');});
+setTimeout(()=>{if(!hintEl.dataset.music)hintEl.classList.add('off');},7000);
 
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
-  camera.fov=w<520?40:30;camera.updateProjectionMatrix();}
+  camera.fov=30;camera.zoom=w/h<.8?.6:w/h<1.2?.8:1;camera.updateProjectionMatrix();}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 msg.remove();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
