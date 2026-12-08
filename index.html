@@ -120,9 +120,11 @@ const mKraft=mat({map:kraft}),mKraftLid=mat({map:kraftCm}),mKraftIn=mat({map:kra
 function svgTex(svg,w,h){const t=tex(new THREE.Texture());const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);t.image=c;t.needsUpdate=true;};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return t;}
 const decal=(map,w,h)=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat({map,transparent:true,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2}));
 
-const sealTop=tex(new THREE.Texture()),sealBot=tex(new THREE.Texture());
-sealTop.repeat.set(1,.42);sealTop.offset.set(0,.58);sealBot.repeat.set(1,.58);
-loader.load('seal.png',t=>{[sealTop,sealBot].forEach(x=>{x.image=t.image;x.needsUpdate=true;});});
+/* seal sticker wraps lid top -> lid front edge (0.25 cm) -> box front */
+const SEAL_H=6.8,SEAL_TOP=.42,SEAL_EDGE=.25/SEAL_H,SEAL_BOT=1-SEAL_TOP-SEAL_EDGE;
+const sealTop=tex(new THREE.Texture()),sealEdge=tex(new THREE.Texture()),sealBot=tex(new THREE.Texture());
+sealTop.repeat.set(1,SEAL_TOP);sealTop.offset.set(0,1-SEAL_TOP);sealEdge.repeat.set(1,SEAL_EDGE);sealEdge.offset.set(0,SEAL_BOT);sealBot.repeat.set(1,SEAL_BOT);
+loader.load('seal.png',t=>{[sealTop,sealEdge,sealBot].forEach(x=>{x.image=t.image;x.needsUpdate=true;});});
 const logo=loader.load('logo.png',tex);
 const brwTex={25:loader.load('brownies.jpg',tex),15:loader.load('brownies15.jpg',tex)};
 
@@ -185,7 +187,7 @@ function build(key){
   const bro=new THREE.Mesh(new THREE.BoxGeometry(c.bro[0],3,c.bro[1]),[mSide,mSide,mat({map:brwTex[key],roughness:.8,color:0xc9bdb2}),mSide,mSide,mSide]);
   bro.castShadow=bro.receiveShadow=true;put(bro,[0,T+1.5,0]);
   /* base decals */
-  put(decal(sealBot,6,6.8*.58),[0,H-6.8*.58/2,D/2+.02]);
+  put(decal(sealBot,6,SEAL_H*SEAL_BOT),[0,H-SEAL_H*SEAL_BOT/2,D/2+.02]);
   put(decal(labelMap,8,5),[-L/2-.02,H/2,0],[0,-Math.PI/2,0]);
   /* lid, hinged at the back top edge */
   pivot=new THREE.Group();pivot.position.set(0,H,-D/2);model.add(pivot);
@@ -208,7 +210,8 @@ function build(key){
   /* lid decals: x,z in cm from the lid centre */
   const top=(m,x,z,rot=0)=>{m.rotation.set(-Math.PI/2,0,rot);m.position.set(x,LT+.01,D/2+z);lid.add(m);return m;};
   top(decal(logo,c.logo[2],c.logo[2]),c.logo[0],c.logo[1],THREE.MathUtils.degToRad(10));
-  top(decal(sealTop,6,6.8*.42),0,D/2-6.8*.42/2);
+  top(decal(sealTop,6,SEAL_H*SEAL_TOP),0,D/2-SEAL_H*SEAL_TOP/2);
+  {const e=decal(sealEdge,6,LT+.02);e.position.set(0,LT/2,D+.015);lid.add(e);}
   /* ribbon bands */
   const RX=c.ribX;
   function band(w,h,d,parent,x,y,z,face,len){const m=Array(6).fill(mRibEdge);m[face]=ribMat(rtex(cV,1,len/REP));
