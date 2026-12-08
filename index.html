@@ -418,7 +418,7 @@ function drawPrice(){const g=priceCanvas.getContext('2d'),w=600,h=820;g.fillStyl
   g.fillStyle='#B48A3E';g.font='italic 28px Georgia, serif';g.fillText('Merry Christmas ✦',w/2,745);}
 drawPrice();const priceTex=tex(new THREE.CanvasTexture(priceCanvas));
 Promise.all([document.fonts.load('58px Pacifico'),document.fonts.load('800 38px Nunito'),document.fonts.load('600 46px Fraunces')]).then(()=>{drawPrice();priceTex.needsUpdate=true;}).catch(()=>{});
-const pstand=new THREE.Group();pstand.position.set(-2,0,-23);pstand.rotation.y=-.26;room.add(pstand);
+const pstand=new THREE.Group();pstand.position.set(-23,0,-21);pstand.rotation.y=-.1;room.add(pstand);
 const acr=new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.18,roughness:.05,clearcoat:1,depthWrite:false});
 const foot=new THREE.Mesh(new THREE.BoxGeometry(12.6,.4,6),acr);foot.position.set(0,.2,0);pstand.add(foot);
 const face=new THREE.Group();face.position.set(0,.4,-1.8);face.rotation.x=-.18;pstand.add(face);
