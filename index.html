@@ -351,7 +351,7 @@ const wbow=new THREE.Group();wbow.position.set(0,-7.5,2.2);wreath.add(wbow);
 [-1,1].forEach(sd=>{const l=new THREE.Mesh(new THREE.TorusGeometry(1.6,.55,8,20),mat({color:0x8e1f2a,roughness:.45}));l.scale.set(1.2,.8,.5);l.position.x=sd*1.8;wbow.add(l);
   const t=new THREE.Mesh(new THREE.BoxGeometry(1.1,5,.3),mat({color:0x8e1f2a,roughness:.45}));t.position.set(sd*1.1,-2.8,0);t.rotation.z=sd*.25;wbow.add(t);});
 /* ---------- more decor: string lights, left wall poster & shelf, fireplace on the opposite wall, price stand ---------- */
-const SHOP={wa:'0812-9701-1118',ig:'@carmelissebaked',p15:'Rp60.000',p25:'Rp90.000'};
+const SHOP={wa:'0812-9701-1118',ig:'@carmelissebaked',p15:'Rp65.000',p25:'Rp100.000'};
 function strand(pts,every=1){room.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x3a2a1c})));
   pts.forEach((p,i)=>{if(i%every===0)bulb(p.x,p.y-.7,p.z,2.6,warmCols[i%4]);});}
 function swag(a,b,sag,n){const pts=[];for(let i=0;i<=n;i++){const t=i/n,p=new THREE.Vector3().lerpVectors(a,b,t);p.y-=Math.sin(Math.PI*t)*sag;pts.push(p);}return pts;}
